@@ -1,1 +1,43 @@
 
+name: Gerar APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [principal]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Instalar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Extrair projeto
+        run: |
+          mkdir app_source
+          unzip -o *.zip -d app_source
+
+      - name: Compilar APK
+        run: gradle -p app_source assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SubwaySurfersWinter-APK
+          path: app_source/app/build/outputs/apk/debug/app-debug.apk
